@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Billing - Plans{% endblock %}
+
+{% block content %}
+<h1>Billing & Plans</h1>
+
+{% if current_subscription and current_subscription.status in 'active,incomplete' %}
+<div style="background-color: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px; padding: 1rem; margin-bottom: 2rem;">
+    <h3 style="color: #155724; margin-top: 0;">✓ Current Subscription</h3>
+    <p style="color: #155724; margin-bottom: 0.5rem;">
+        <strong>Plan:</strong> {{ current_subscription.plan.name }} - ${{ current_subscription.plan.price }}/{{ current_subscription.plan.billing_interval }}
+    </p>
+    <p style="color: #155724; margin-bottom: 0.5rem;">
+        <strong>Status:</strong> {{ current_subscription.get_status_display }}
+    </p>
+    {% if current_subscription.current_period_end %}
+    <p style="color: #155724; margin-bottom: 0;">
+        <strong>Renews on:</strong> {{ current_subscription.current_period_end|date:"Y-m-d" }}
+    </p>
+    {% endif %}
+    <form method="POST" action="{% url 'cancel_subscription' %}" style="margin-top: 1rem;">
+        {% csrf_token %}
+        <button type="submit" style="background-color: #dc3545; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">
+            Cancel Subscription
+        </button>
+    </form>
+</div>
+{% else %}
+<div style="background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 1rem; margin-bottom: 2rem;">
+    <p style="color: #856404; margin: 0;">No active subscription. Choose a plan below to get started.</p>
+</div>
+{% endif %}
+
+<h2 style="margin-top: 2rem;">Choose Your Plan</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 1.5rem;">
+    {% for plan in plans %}
+    <div style="background: white; border: 2px solid #ddd; border-radius: 8px; padding: 2rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h3 style="color: #333; margin-top: 0;">{{ plan.name }}</h3>
+        <div style="font-size: 2.5rem; color: #007bff; margin: 1rem 0; font-weight: bold;">
+            ${{ plan.price }}
+        </div>
+        <p style="color: #666; font-size: 0.9rem; margin-bottom: 1.5rem;">
+            per {{ plan.get_billing_interval_display|lower }}
+        </p>
+        
+        {% if plan.description %}
+        <p style="color: #666; margin-bottom: 1.5rem;">
+            {{ plan.description }}
+        </p>
+        {% endif %}
+        
+        {% if plan.features %}
+        <div style="text-align: left; color: #666; margin-bottom: 1.5rem; padding: 1rem; background: #f9f9f9; border-radius: 4px;">
+            <strong>Features:</strong>
+            <p style="margin: 0.5rem 0; font-size: 0.9rem;">{{ plan.features }}</p>
+        </div>
+        {% endif %}
+        
+        {% if current_subscription and current_subscription.plan.id == plan.id and current_subscription.status in 'active,incomplete' %}
+        <button disabled style="width: 100%; padding: 0.75rem; background-color: #28a745; color: white; border: none; border-radius: 4px; font-size: 1rem; cursor: not-allowed;">
+            ✓ Current Plan
+        </button>
+        {% else %}
+        <form method="POST" action="{% url 'subscribe' plan.id %}" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" style="width: 100%; padding: 0.75rem; background-color: #007bff; color: white; border: none; border-radius: 4px; font-size: 1rem; cursor: pointer; transition: background-color 0.3s;">
+                Subscribe Now
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    const stripePublishableKey = '{{ stripe_publishable_key }}';
+    
+    // Handle subscription form
+    document.querySelectorAll('form[action*="subscribe"]').forEach(form => {
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const response = await fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name="csrfmiddlewaretoken"]').value,
+                },
+            });
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                alert('Error: ' + data.error);
+            } else if (data.client_secret) {
+                // In production, use Stripe Elements or Stripe.js to handle payment
+                alert('Subscription created! In production, complete payment here.');
+                location.reload();
+            } else {
+                alert('Subscription created successfully!');
+                location.reload();
+            }
+        });
+    });
+</script>
+
+<style>
+    button:hover {
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}

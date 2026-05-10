@@ -1,0 +1,20 @@
+<nav>
+    <ul>
+        <li><a href="/">Home</a></li>
+        {% if user.is_authenticated %}
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/billing/">Billing</a></li>
+            {% if user.is_admin %}
+                <li><a href="/users/">User Management</a></li>
+                <li><a href="/admin-dashboard/">Admin Dashboard</a></li>
+            {% endif %}
+            {% if user.is_manager %}
+                <li><a href="/manager-panel/">Manager Panel</a></li>
+            {% endif %}
+            <li><a href="/logout/">Logout ({{ user.username }})</a></li>
+        {% else %}
+            <li><a href="/login/">Login</a></li>
+            <li><a href="/register/">Register</a></li>
+        {% endif %}
+    </ul>
+</nav>

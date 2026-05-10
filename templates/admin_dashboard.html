@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h1>Admin Dashboard</h1>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+    <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h2 style="margin-top: 0; color: #333;">Users</h2>
+        <p style="font-size: 2rem; color: #007bff; margin: 1rem 0;">
+            <a href="{% url 'user_list' %}" style="color: #007bff; text-decoration: none;">Manage Users</a>
+        </p>
+        <p style="color: #666;">Create, edit, and manage user accounts</p>
+    </div>
+
+    <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h2 style="margin-top: 0; color: #333;">Projects</h2>
+        <p style="font-size: 2rem; color: #28a745; margin: 1rem 0;">
+            <a href="{% url 'project_list' %}" style="color: #28a745; text-decoration: none;">View Projects</a>
+        </p>
+        <p style="color: #666;">Monitor all projects across tenants</p>
+    </div>
+
+    <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <h2 style="margin-top: 0; color: #333;">System</h2>
+        <p style="font-size: 2rem; color: #ffc107; margin: 1rem 0;">
+            <a href="/admin/" style="color: #ffc107; text-decoration: none;">Django Admin</a>
+        </p>
+        <p style="color: #666;">Access Django administration panel</p>
+    </div>
+</div>
+
+<div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-top: 2rem;">
+    <h2>System Status</h2>
+    <ul style="color: #333;">
+        <li>User: <strong>{{ user.username }}</strong></li>
+        <li>Role: <strong>{{ user.get_role_display }}</strong></li>
+        <li>Tenant: <strong>{{ user.tenant.name|default:"No Tenant" }}</strong></li>
+        <li>Superuser: <strong>{% if user.is_superuser %}Yes{% else %}No{% endif %}</strong></li>
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+<h1>Projects</h1>
+
+{% if user.is_authenticated %}
+    {% if user.is_admin %}
+        <div style="margin-bottom: 1rem;">
+            <a href="#" style="background-color: #4CAF50; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px;">
+                + New Project
+            </a>
+        </div>
+    {% endif %}
+
+    <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <thead style="background-color: #f9f9f9; border-bottom: 2px solid #ddd;">
+            <tr>
+                <th style="padding: 1rem; text-align: left; border: 1px solid #ddd;">Name</th>
+                <th style="padding: 1rem; text-align: left; border: 1px solid #ddd;">Tenant</th>
+                <th style="padding: 1rem; text-align: left; border: 1px solid #ddd;">Description</th>
+                <th style="padding: 1rem; text-align: left; border: 1px solid #ddd;">Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr style="border-bottom: 1px solid #ddd;">
+                <td style="padding: 1rem; border: 1px solid #ddd;">
+                    <strong>{{ project.name }}</strong>
+                </td>
+                <td style="padding: 1rem; border: 1px solid #ddd;">{{ project.tenant.name }}</td>
+                <td style="padding: 1rem; border: 1px solid #ddd;">{{ project.description|truncatewords:15 }}</td>
+                <td style="padding: 1rem; border: 1px solid #ddd;">{{ project.created_at|date:"Y-m-d" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="padding: 1rem; text-align: center; color: #999;">No projects found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div style="background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 1rem; margin-top: 1rem;">
+        <strong>Please log in to view projects.</strong>
+        <a href="/admin/" style="color: #007bff; text-decoration: none; margin-left: 0.5rem;">Go to Admin</a>
+    </div>
+{% endif %}
+{% endblock %}
